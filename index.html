@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Track your cryptocurrency portfolio with real-time prices, interactive charts, and detailed analytics. Monitor Bitcoin, Ethereum, and thousands of other cryptocurrencies.">
+    <title>CryptoCurrency - Portfolio Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader">
+            <div class="loader-ring"></div>
+            <div class="loader-ring"></div>
+            <div class="loader-ring"></div>
+            <span class="loader-text">CryptoCurrency</span>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 40 40" fill="none">
+                        <circle cx="20" cy="20" r="18" stroke="#06b6d4" stroke-width="2"/>
+                        <text x="20" y="27" text-anchor="middle" fill="#06b6d4" font-size="22" font-weight="bold">$</text>
+                        <defs>
+                            <linearGradient id="logoGradient" x1="0" y1="0" x2="40" y2="40">
+                                <stop offset="0%" stop-color="#00D9FF"/>
+                                <stop offset="100%" stop-color="#00FF94"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <span class="logo-text">CryptoCurrency</span>
+            </div>
+        </div>
+        <nav class="nav">
+            <button class="nav-btn active" data-page="dashboard">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1"/>
+                </svg>
+                Dashboard
+            </button>
+            <button class="nav-btn" data-page="markets">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 3v18h18"/>
+                    <path d="M18 9l-5 5-4-4-5 5"/>
+                </svg>
+                Markets
+            </button>
+            <button class="nav-btn" data-page="transactions">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2v20M2 12h20"/>
+                    <circle cx="12" cy="12" r="9"/>
+                </svg>
+                Transactions
+            </button>
+        </nav>
+        <div class="header-right">
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="5"/>
+                    <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                </svg>
+                <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+                </svg>
+            </button>
+            <button class="add-transaction-btn" id="openAddTransaction">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 5v14M5 12h14"/>
+                </svg>
+                Add Transaction
+            </button>
+        </div>
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </header>
+
+    <!-- Mobile Navigation -->
+    <nav class="mobile-nav" id="mobileNav">
+        <button class="mobile-nav-btn active" data-page="dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7" rx="1"/>
+                <rect x="14" y="3" width="7" height="7" rx="1"/>
+                <rect x="3" y="14" width="7" height="7" rx="1"/>
+                <rect x="14" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            <span>Dashboard</span>
+        </button>
+        <button class="mobile-nav-btn" data-page="markets">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 3v18h18"/>
+                <path d="M18 9l-5 5-4-4-5 5"/>
+            </svg>
+            <span>Markets</span>
+        </button>
+        <button class="mobile-nav-btn" data-page="transactions">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v20M2 12h20"/>
+                <circle cx="12" cy="12" r="9"/>
+            </svg>
+            <span>Transactions</span>
+        </button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Dashboard Page -->
+        <section class="page active" id="dashboardPage">
+            <!-- Portfolio Overview -->
+            <div class="portfolio-overview">
+                <div class="portfolio-value-section">
+                    <div class="portfolio-label">Total Portfolio Value</div>
+                    <div class="portfolio-value" id="totalValue">$0.00</div>
+                    <div class="portfolio-change" id="totalChange">
+                        <span class="change-amount">$0.00</span>
+                        <span class="change-percent">(0.00%)</span>
+                        <span class="change-period">24h</span>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3>Portfolio Performance</h3>
+                        <div class="time-selector">
+                            <button class="time-btn" data-range="1">24H</button>
+                            <button class="time-btn active" data-range="7">7D</button>
+                            <button class="time-btn" data-range="30">1M</button>
+                            <button class="time-btn" data-range="90">3M</button>
+                            <button class="time-btn" data-range="365">1Y</button>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="portfolioChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="quick-stats">
+                <div class="stat-card">
+                    <div class="stat-icon profit">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2v20M2 12h20"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="totalProfit">$0.00</div>
+                        <div class="stat-label">Total Profit/Loss</div>
+                    </div>
+                    <div class="stat-badge positive" id="profitBadge">+0%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon invested">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 6v6l4 2"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="totalInvested">$0.00</div>
+                        <div class="stat-label">Total Invested</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon roi">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="totalROI">0.00%</div>
+                        <div class="stat-label">ROI</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon best">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="12,2 15,8.5 22,9.3 17,14 18.2,21 12,17.8 5.8,21 7,14 2,9.3 9,8.5"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="bestPerformer">--</div>
+                        <div class="stat-label">Best Performer</div>
+                    </div>
+                    <div class="stat-badge positive" id="bestPerformerBadge">+0%</div>
+                </div>
+            </div>
+
+            <!-- Holdings Section -->
+            <div class="section-header">
+                <h2>Your Holdings</h2>
+                <div class="section-actions">
+                    <div class="sort-dropdown">
+                        <button class="dropdown-btn" id="sortBtn">
+                            <span>Sort by: Value</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M6 9l6 6 6-6"/>
+                            </svg>
+                        </button>
+                        <div class="dropdown-menu" id="sortMenu">
+                            <button class="dropdown-item active" data-sort="value">Value</button>
+                            <button class="dropdown-item" data-sort="profit">Profit/Loss</button>
+                            <button class="dropdown-item" data-sort="change">24h Change</button>
+                            <button class="dropdown-item" data-sort="name">Name</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="holdings-container" id="holdingsContainer">
+                <div class="empty-state" id="emptyHoldings">
+                    <div class="empty-icon">
+                        <svg viewBox="0 0 80 80" fill="none">
+                            <circle cx="40" cy="40" r="35" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5"/>
+                            <path d="M40 25v30M25 40h30" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <h3>No Holdings Yet</h3>
+                    <p>Add your first transaction to start tracking your portfolio</p>
+                    <button class="btn-primary" id="emptyAddBtn">Add Transaction</button>
+                </div>
+            </div>
+
+            <!-- Portfolio Allocation & Recent Transactions -->
+            <div class="bottom-section">
+                <div class="allocation-card">
+                    <h3>Portfolio Allocation</h3>
+                    <div class="allocation-chart-wrapper">
+                        <canvas id="allocationChart"></canvas>
+                    </div>
+                    <div class="allocation-legend" id="allocationLegend"></div>
+                </div>
+                <div class="recent-transactions-card">
+                    <div class="card-header">
+                        <h3>Recent Transactions</h3>
+                        <button class="view-all-btn" data-page="transactions">View All</button>
+                    </div>
+                    <div class="recent-list" id="recentTransactions">
+                        <div class="empty-transactions">No transactions yet</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Markets Page -->
+        <section class="page" id="marketsPage">
+            <div class="markets-header">
+                <h2>Cryptocurrency Markets</h2>
+                <div class="search-container">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="M21 21l-4.35-4.35"/>
+                    </svg>
+                    <input type="text" id="marketSearch" placeholder="Search cryptocurrencies...">
+                </div>
+            </div>
+            
+            <div class="market-stats">
+                <div class="market-stat">
+                    <span class="market-stat-label">Global Market Cap</span>
+                    <span class="market-stat-value" id="globalMarketCap">$0</span>
+                </div>
+                <div class="market-stat">
+                    <span class="market-stat-label">24h Volume</span>
+                    <span class="market-stat-value" id="globalVolume">$0</span>
+                </div>
+                <div class="market-stat">
+                    <span class="market-stat-label">BTC Dominance</span>
+                    <span class="market-stat-value" id="btcDominance">0%</span>
+                </div>
+            </div>
+
+            <div class="markets-table-container">
+                <table class="markets-table">
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-sort="rank">#</th>
+                            <th class="sortable" data-sort="name">Coin</th>
+                            <th class="sortable" data-sort="price">Price</th>
+                            <th class="sortable" data-sort="change24h">24h %</th>
+                            <th class="sortable hide-mobile" data-sort="change7d">7d %</th>
+                            <th class="sortable hide-tablet" data-sort="marketCap">Market Cap</th>
+                            <th class="hide-tablet">Chart (7d)</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="marketsTableBody">
+                        <!-- Dynamic content -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="pagination">
+                <button class="page-btn" id="prevPage" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                </button>
+                <span class="page-info">Page <span id="currentPage">1</span> of <span id="totalPages">1</span></span>
+                <button class="page-btn" id="nextPage">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 18l6-6-6-6"/>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- Transactions Page -->
+        <section class="page" id="transactionsPage">
+            <div class="transactions-header">
+                <h2>Transaction History</h2>
+                <button class="btn-primary" id="addTransactionBtn2">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 5v14M5 12h14"/>
+                    </svg>
+                    Add Transaction
+                </button>
+            </div>
+
+            <div class="transactions-filters">
+                <div class="filter-group">
+                    <label>Type</label>
+                    <select id="filterType">
+                        <option value="all">All</option>
+                        <option value="buy">Buy</option>
+                        <option value="sell">Sell</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Coin</label>
+                    <select id="filterCoin">
+                        <option value="all">All Coins</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Date Range</label>
+                    <select id="filterDate">
+                        <option value="all">All Time</option>
+                        <option value="7">Last 7 Days</option>
+                        <option value="30">Last 30 Days</option>
+                        <option value="90">Last 90 Days</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="transactions-list" id="transactionsList">
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <svg viewBox="0 0 80 80" fill="none">
+                            <rect x="10" y="20" width="60" height="45" rx="4" stroke="currentColor" stroke-width="2"/>
+                            <path d="M10 35h60M25 50h30M25 58h20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <h3>No Transactions</h3>
+                    <p>Your transaction history will appear here</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p> CSE2004 @ Final Project </p>
+        <p> Data Provided by <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko API</a></p> 
+    </footer>
+    
+    <!-- Add Transaction Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="transactionModal">
+            <div class="modal-header">
+                <h2>Add Transaction</h2>
+                <button class="modal-close" id="closeModal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <form class="modal-form" id="transactionForm">
+                <div class="form-tabs">
+                    <button type="button" class="form-tab active" data-type="buy">Buy</button>
+                    <button type="button" class="form-tab" data-type="sell">Sell</button>
+                </div>
+                
+                <div class="form-group">
+                    <label for="coinSelect">Select Coin</label>
+                    <div class="coin-select-wrapper">
+                        <input type="text" id="coinSearchInput" placeholder="Search for a coin..." autocomplete="off">
+                        <div class="coin-dropdown" id="coinDropdown">
+                            <!-- Dynamic coin list -->
+                        </div>
+                        <input type="hidden" id="selectedCoinId" required>
+                    </div>
+                    <div class="selected-coin" id="selectedCoinDisplay" style="display: none;">
+                        <img src="" alt="" class="coin-icon">
+                        <span class="coin-name"></span>
+                        <button type="button" class="clear-coin">×</button>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="amount">Amount</label>
+                        <input type="number" id="amount" step="any" min="0" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="pricePerCoin">Price per Coin ($)</label>
+                        <input type="number" id="pricePerCoin" step="any" min="0" placeholder="0.00" required>
+                        <button type="button" class="use-current-price" id="useCurrentPrice">Use Current Price</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="transactionDate">Date</label>
+                    <input type="datetime-local" id="transactionDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="notes">Notes (Optional)</label>
+                    <textarea id="notes" rows="2" placeholder="Add notes about this transaction..."></textarea>
+                </div>
+
+                <div class="transaction-summary">
+                    <div class="summary-row">
+                        <span>Total Value</span>
+                        <span class="summary-value" id="summaryTotal">$0.00</span>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" id="cancelTransaction">Cancel</button>
+                    <button type="submit" class="btn-primary">Add Transaction</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Coin Detail Modal -->
+    <div class="modal-overlay" id="coinDetailOverlay">
+        <div class="modal coin-detail-modal" id="coinDetailModal">
+            <div class="modal-header">
+                <div class="coin-header-info">
+                    <img src="" alt="" class="coin-detail-icon" id="detailCoinIcon">
+                    <div>
+                        <h2 id="detailCoinName">Bitcoin</h2>
+                        <span class="coin-symbol" id="detailCoinSymbol">BTC</span>
+                    </div>
+                </div>
+                <button class="modal-close" id="closeCoinDetail">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="coin-detail-content">
+                <div class="coin-price-section">
+                    <div class="coin-current-price" id="detailPrice">$0.00</div>
+                    <div class="coin-price-change" id="detailChange">
+                        <span class="change-value">$0.00</span>
+                        <span class="change-percent">(0.00%)</span>
+                    </div>
+                </div>
+                
+                <div class="coin-chart-container">
+                    <div class="chart-time-selector">
+                        <button class="time-btn active" data-range="1">24H</button>
+                        <button class="time-btn" data-range="7">7D</button>
+                        <button class="time-btn" data-range="30">1M</button>
+                        <button class="time-btn" data-range="90">3M</button>
+                        <button class="time-btn" data-range="365">1Y</button>
+                    </div>
+                    <div class="detail-chart-wrapper">
+                        <canvas id="coinDetailChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="coin-stats-grid">
+                    <div class="coin-stat">
+                        <span class="coin-stat-label">Market Cap</span>
+                        <span class="coin-stat-value" id="detailMarketCap">$0</span>
+                    </div>
+                    <div class="coin-stat">
+                        <span class="coin-stat-label">24h Volume</span>
+                        <span class="coin-stat-value" id="detailVolume">$0</span>
+                    </div>
+                    <div class="coin-stat">
+                        <span class="coin-stat-label">Circulating Supply</span>
+                        <span class="coin-stat-value" id="detailSupply">0</span>
+                    </div>
+                    <div class="coin-stat">
+                        <span class="coin-stat-label">All-Time High</span>
+                        <span class="coin-stat-value" id="detailATH">$0</span>
+                    </div>
+                    <div class="coin-stat">
+                        <span class="coin-stat-label">All-Time Low</span>
+                        <span class="coin-stat-value" id="detailATL">$0</span>
+                    </div>
+                    <div class="coin-stat">
+                        <span class="coin-stat-label">Price Change (7d)</span>
+                        <span class="coin-stat-value" id="detail7dChange">0%</span>
+                    </div>
+                </div>
+
+                <div class="coin-detail-actions">
+                    <button class="btn-primary add-from-detail" id="addFromDetail">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 5v14M5 12h14"/>
+                        </svg>
+                        Add Transaction
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
